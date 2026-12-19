@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>BIN Checker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f7f8;
+      --white: #fff;
+      --ink: #172b32;
+      --muted: #485d64;
+      --line: #d6e1e3;
+      --accent: #00645c;
+      --accent-dark: #004e48;
+      --tint: #eaf5f2;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 0 0, #e7f2ef, transparent 46rem), var(--paper);
+      min-height: 100vh;
+    }
+    .shell { width: min(100% - 3rem, 62rem); margin-inline: auto; }
+    .masthead { padding-block: clamp(2.5rem, 7vw, 5rem) 1.75rem; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      inline-size: .72rem;
+      block-size: .72rem;
+      border: .2rem solid currentColor;
+      border-radius: .2rem;
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 {
+      margin-block: .55rem .45rem;
+      font-size: clamp(2.5rem, 8vw, 4.1rem);
+      line-height: 1.06;
+      letter-spacing: -.045em;
+    }
+    h2 { font-size: 1.3rem; letter-spacing: -.02em; line-height: 1.25; }
+    .intro { max-width: 42rem; color: var(--muted); font-size: 1.05rem; }
+    .warning {
+      padding: .95rem 1.15rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid #c8dfd9;
+      border-inline-start: .25rem solid var(--accent);
+      border-radius: .65rem;
+      background: var(--tint);
+      font-size: .94rem;
+    }
+    .warning strong { color: var(--accent-dark); }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      align-items: start;
+      gap: 1.25rem;
+    }
+    .card {
+      padding: clamp(1.2rem, 3.2vw, 1.65rem);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      box-shadow: 0 .4rem 1.2rem rgb(23 43 50 / .045);
+      min-width: 0;
+    }
+    .mode, .helper, .subtle { color: var(--muted); font-size: .875rem; }
+    .mode { margin-top: .4rem; }
+    form { margin-top: 1.2rem; }
+    label { display: block; font-size: .94rem; font-weight: 700; }
+    .helper { display: block; margin-block: .2rem .5rem; }
+    input {
+      display: block;
+      width: 100%;
+      padding: .65rem .8rem;
+      border: 1px solid #748d92;
+      border-radius: .55rem;
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.2rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .12em;
+    }
+    :is(input, button):focus-visible, .notice:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+    button {
+      min-height: 2.75rem;
+      padding: .55rem .9rem;
+      border: 1px solid #a8bdc0;
+      border-radius: .55rem;
+      background: var(--white);
+      color: var(--accent-dark);
+      font: inherit;
+      font-size: .875rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:not(:disabled):hover { background: var(--tint); }
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+    }
+    .primary:not(:disabled):hover { background: var(--accent-dark); }
+    button:disabled {
+      background: var(--paper);
+      border-color: var(--line);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .format-error { display: none; margin-top: .45rem; color: var(--ink); font-size: .875rem; }
+    input:user-invalid { border-width: 2px; }
+    input:user-invalid + .format-error { display: block; }
+    .notice {
+      display: none;
+      margin-top: 1rem;
+      padding: .65rem .8rem;
+      background: var(--tint);
+      border: 1px solid #c8dfd9;
+      border-radius: .55rem;
+      font-size: .875rem;
+    }
+    .notice:target { display: block; }
+    .privacy { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: .85rem; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem 1rem;
+      flex-wrap: wrap;
+    }
+    .status {
+      display: inline-block;
+      margin-top: .7rem;
+      padding: .2rem .55rem;
+      border-radius: .35rem;
+      background: var(--tint);
+      color: var(--accent-dark);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .metadata {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+      margin-top: .9rem;
+    }
+    .metadata div { padding-block: .62rem; border-top: 1px solid var(--line); }
+    dt { color: var(--muted); font-size: .81rem; font-weight: 650; }
+    dd { margin-top: .08rem; color: var(--ink); font-size: .94rem; overflow-wrap: anywhere; }
+    footer {
+      margin-block: 1.35rem 2.5rem;
+      border-top: 1px solid var(--line);
+      padding-top: .9rem;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+    @media (max-width: 44rem) {
+      .shell { width: calc(100% - 2rem); }
+      .masthead { padding-bottom: 1.35rem; }
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .warning { margin-bottom: 1rem; }
+    }
+    @media (max-width: 20rem) {
+      .card { padding: 1rem; }
+      .metadata { column-gap: .65rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead shell">
+    <p class="eyebrow">Card issuer identification</p>
+    <h1>BIN Checker</h1>
+    <p class="intro">A BIN, also called an IIN, is the 6–8 digit prefix used to identify a card issuer. It cannot show your available balance or credit.</p>
+  </header>
+
+  <main class="shell">
+    <aside class="warning" aria-label="Safety warning">
+      <p><strong>Enter only the first 6–8 digits.</strong> Never enter a complete card number, CVV, PIN, expiration date, or any other sensitive information.</p>
+    </aside>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="entry-heading">
+        <h2 id="entry-heading">Enter a BIN</h2>
+        <p class="mode">This offline page checks the format only. Live lookup is not available.</p>
+
+        <!-- The input has no name so the local form navigation does not include its value. -->
+        <form action="#lookup-status" method="get" autocomplete="off">
+          <label for="bin">BIN / IIN</label>
+          <span class="helper" id="bin-help">Use 6–8 digits with no spaces or punctuation.</span>
+          <input id="bin" type="text" inputmode="numeric" pattern="[0-9]{6,8}" minlength="6"
+                 maxlength="8" required spellcheck="false" aria-describedby="bin-help">
+          <p class="format-error">Enter 6–8 digits (0–9).</p>
+          <div class="actions">
+            <button class="primary" type="submit">Check BIN</button>
+            <button type="reset">Clear</button>
+          </div>
+        </form>
+        <p class="notice" id="lookup-status" tabindex="-1"><strong>Lookup unavailable.</strong> The format is valid, but this file cannot contact Binlist to retrieve issuer details.</p>
+
+        <p class="privacy subtle"><strong>Privacy:</strong> This page sends nothing to a lookup service and does not store your input.</p>
+      </section>
+
+      <section class="card" aria-labelledby="results-heading">
+        <div class="card-head">
+          <h2 id="results-heading">Issuer details</h2>
+          <button type="button" disabled aria-describedby="results-status">Copy results</button>
+        </div>
+        <p class="status" id="results-status">No lookup results</p>
+        <dl class="metadata">
+          <div><dt>Scheme / network</dt><dd>—</dd></div>
+          <div><dt>Type</dt><dd>—</dd></div>
+          <div><dt>Brand</dt><dd>—</dd></div>
+          <div><dt>Prepaid status</dt><dd>—</dd></div>
+          <div><dt>Country</dt><dd>—</dd></div>
+          <div><dt>Bank / issuer name</dt><dd>—</dd></div>
+          <div><dt>Bank website</dt><dd>—</dd></div>
+          <div><dt>Bank phone</dt><dd>—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell">
+    <p>BIN data may be incomplete or outdated and should not be used as proof of card ownership or to make financial decisions.</p>
+  </footer>
+</body>
+</html>
